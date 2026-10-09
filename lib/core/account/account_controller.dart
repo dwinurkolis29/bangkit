@@ -80,6 +80,7 @@ class AccountController extends ChangeNotifier {
         remote = await _store.read(user.uid);
       } catch (e) {
         // Jangan biarkan setengah masuk: tanpa data cloud tidak aman menimpa.
+        debugPrint('Masuk dibatalkan: gagal membaca data akun: $e');
         await _auth.signOut();
         throw AuthFailed('store:$e');
       }

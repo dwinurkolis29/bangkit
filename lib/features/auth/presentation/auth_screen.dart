@@ -49,7 +49,8 @@ class _AuthScreenState extends State<AuthScreen> {
       Navigator.pushNamedAndRemoveUntil(context, next, (_) => false);
     } on AuthCancelled {
       // Pengguna menutup pemilih akun: tidak ada pesan.
-    } on AuthFailed {
+    } on AuthFailed catch (e) {
+      debugPrint('Masuk gagal: $e');
       if (mounted) setState(() => _error = true);
     }
   }
