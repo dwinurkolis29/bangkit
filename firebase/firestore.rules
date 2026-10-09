@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// Bangkit: satu dokumen per pengguna di users/{uid}.
+// Hanya pemilik akun yang boleh membaca dan menulis dokumennya sendiri, dan
+// hanya field yang dikenal dengan tipe yang benar. Selain itu semuanya ditolak.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['nickname', 'streak', 'best', 'lastSuccess', 'updatedAt'])
+        && d.nickname is string && d.nickname.size() <= 24
+        && d.streak is int && d.streak >= 0 && d.streak <= 100000
+        && d.best is int && d.best >= d.streak && d.best <= 100000
+        && (d.lastSuccess == null || (d.lastSuccess is string && d.lastSuccess.size() == 10));
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
