@@ -16,9 +16,16 @@ class FirestoreCloudStore implements CloudStore {
 
   @override
   Future<CloudProfile?> read(String uid) async {
-    final snap = await _doc(uid).get();
-    final data = snap.data();
-    return data == null ? null : CloudProfile.fromMap(data);
+    try {
+      final snap = await _doc(uid).get();
+      final data = snap.data();
+      return data == null ? null : CloudProfile.fromMap(data);
+    } on FirebaseException catch (e) {
+      if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+        throw NetworkUnavailable(e.code);
+      }
+      rethrow;
+    }
   }
 
   @override

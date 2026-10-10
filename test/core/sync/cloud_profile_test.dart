@@ -45,4 +45,31 @@ void main() {
     );
     expect(p.progress.count, 0);
   });
+
+  test('pengaturan pengingat ikut disimpan dan dibaca', () {
+    final p = CloudProfile(
+      nickname: 'A',
+      streak: 1,
+      best: 1,
+      reminderOn: true,
+      reminderHour: 5,
+      reminderMinute: 30,
+    );
+    expect(p.toMap(), containsPair('reminderHour', 5));
+    final back = CloudProfile.fromMap(p.toMap());
+    expect(
+      (back.reminderOn, back.reminderHour, back.reminderMinute),
+      (true, 5, 30),
+    );
+    expect(back.hasReminder, isTrue);
+  });
+
+  test(
+    'akun lama tanpa kolom pengingat: kolom tidak ditulis dan tidak dianggap ada',
+    () {
+      const p = CloudProfile(nickname: 'A', streak: 0, best: 0);
+      expect(p.toMap().keys, isNot(contains('reminderOn')));
+      expect(CloudProfile.fromMap(p.toMap()).hasReminder, isFalse);
+    },
+  );
 }

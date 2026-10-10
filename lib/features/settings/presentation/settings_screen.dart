@@ -12,7 +12,9 @@ import '../../../widgets/widgets.dart';
 import 'widgets/account_section.dart';
 import 'widgets/delete_account_sheet.dart';
 import 'widgets/denied_notice.dart';
-import 'widgets/info_sheets.dart';
+import 'widgets/logout_sheet.dart';
+import 'widgets/nickname_sheet.dart';
+import 'widgets/report_sheet.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/time_sheet.dart';
 
@@ -50,17 +52,36 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _signOut() async {
-    await context.read<AccountController>().signOut();
+    final account = context.read<AccountController>();
+    final ok = await showLogoutSheet(context, offline: account.hasUnsynced);
+    if (!ok || !mounted) return;
+    await account.signOut();
     if (mounted) {
       Navigator.pushNamedAndRemoveUntil(context, Routes.auth, (_) => false);
     }
   }
 
   Future<void> _deleteAccount() async {
+    // Toast tampil di layar Masuk setelah pindah layar: tangkap messenger dulu.
+    final messenger = ScaffoldMessenger.of(context);
     final deleted = await showDeleteAccountSheet(context);
-    if (deleted && mounted) {
-      Navigator.pushNamedAndRemoveUntil(context, Routes.auth, (_) => false);
-    }
+    if (!deleted || !mounted) return;
+    showBkToastOn(messenger, 'Akun dan semua datanya sudah dihapus.');
+    Navigator.pushNamedAndRemoveUntil(context, Routes.auth, (_) => false);
+  }
+
+  Future<void> _editNickname() async {
+    final account = context.read<AccountController>();
+    final nick = await showNicknameSheet(context, account.nickname ?? '');
+    if (nick == null || !mounted) return;
+    account.updateNickname(nick);
+    showBkToast(context, 'Nama panggilan disimpan.');
+  }
+
+  Future<void> _report() async {
+    final sent = await showReportSheet(context);
+    if (!sent || !mounted) return;
+    showBkToast(context, 'Laporan terkirim. Terima kasih.');
   }
 
   Future<void> _pickTime(ReminderController r) async {
@@ -139,6 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             AccountSection(
               account: account,
               onSignIn: () => Navigator.pushNamed(context, Routes.auth),
+              onNickname: _editNickname,
               onSignOut: _signOut,
               onDelete: _deleteAccount,
             ),
@@ -169,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               leading: Icons.mail_sharp,
               minHeight: 56,
               trailing: const SettingsChevron(),
-              onTap: () => showReportSheet(context),
+              onTap: _report,
             ),
             SettingsRow(
               title: 'Kebijakan privasi',
@@ -182,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             Text(
               account.isSignedIn
                   ? 'Hadist tersimpan offline\nHari berturut-turut disinkronkan ke akun'
-                  : 'Hadist tersimpan offline\nHari berturut-turut tersimpan di ponsel ini',
+                  : 'Belum masuk\nSemua data tersimpan di ponsel ini',
               textAlign: TextAlign.center,
               style: BkType.caption,
             ),

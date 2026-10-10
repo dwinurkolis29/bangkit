@@ -24,6 +24,9 @@ abstract final class BkBorders {
   static const Border bottom = Border(
     bottom: BorderSide(color: BkColors.ink, width: BkBorderWidth.thick),
   );
+  static const Border topThin = Border(
+    top: BorderSide(color: BkColors.divider, width: BkBorderWidth.thin),
+  );
   static const Border listDivider = Border(
     bottom: BorderSide(color: BkColors.divider, width: BkBorderWidth.thin),
   );

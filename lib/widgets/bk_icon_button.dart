@@ -13,6 +13,7 @@ class BkIconButton extends StatelessWidget {
     this.size = BkSize.tap,
     this.iconSize = 22,
     this.filled = false,
+    this.borderless = false,
     this.opacity = 1,
   });
 
@@ -24,6 +25,9 @@ class BkIconButton extends StatelessWidget {
 
   /// Aksen penuh tanpa garis tepi (tombol "berikutnya" di Pembaca).
   final bool filled;
+
+  /// Tanpa garis tepi dan latar (tombol Tutup di kepala sheet).
+  final bool borderless;
   final double opacity;
 
   @override
@@ -42,10 +46,12 @@ class BkIconButton extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color:
-                      filled
+                      borderless
+                          ? (pressed ? BkColors.pressed : Colors.transparent)
+                          : filled
                           ? BkColors.accent
                           : (pressed ? BkColors.pressed : BkColors.screen),
-                  border: filled ? null : BkBorders.all,
+                  border: filled || borderless ? null : BkBorders.all,
                 ),
                 child: Icon(icon, size: iconSize, color: BkColors.ink),
               ),

@@ -26,7 +26,7 @@ class ReminderController extends ChangeNotifier {
     _asked = prefs.permissionAsked;
     _lastSignature = _signature();
     _progress.addListener(_onProgressChanged);
-    _account?.addListener(_onProgressChanged);
+    _account?.addListener(_onAccountChanged);
   }
 
   final AppPrefs _prefs;
@@ -80,6 +80,7 @@ class ReminderController extends ChangeNotifier {
       _setOn(false);
     }
     notifyListeners();
+    _account?.onSettingsChanged();
     await _reschedule();
   }
 
@@ -93,6 +94,7 @@ class ReminderController extends ChangeNotifier {
       _setOn(granted);
     }
     notifyListeners();
+    _account?.onSettingsChanged();
     await _reschedule();
   }
 
@@ -101,10 +103,27 @@ class ReminderController extends ChangeNotifier {
     _minute = minute;
     _prefs.writeReminderTime(hour, minute);
     notifyListeners();
+    _account?.onSettingsChanged();
     await _reschedule();
   }
 
   Future<void> openSystemSettings() => _gateway.openSystemSettings();
+
+  // Akun berubah: nama panggilan baru, atau pengaturan pengingat dari cloud saat masuk.
+  void _onAccountChanged() {
+    final changed =
+        _prefs.reminderOn != _on ||
+        _prefs.reminderHour != _hour ||
+        _prefs.reminderMinute != _minute;
+    if (changed) {
+      _on = _prefs.reminderOn;
+      _hour = _prefs.reminderHour;
+      _minute = _prefs.reminderMinute;
+      notifyListeners();
+      _lastSignature = '';
+    }
+    _onProgressChanged();
+  }
 
   // Hari selesai / ganti hari → jadwal berubah (hari ini tidak perlu pengingat).
   void _onProgressChanged() {
@@ -133,6 +152,7 @@ class ReminderController extends ChangeNotifier {
                 now: _clock(),
                 hour: _hour,
                 minute: _minute,
+                nickname: _account?.nickname,
               )
               : const <ReminderSlot>[];
       await _gateway.replaceAll(slots);
@@ -144,7 +164,7 @@ class ReminderController extends ChangeNotifier {
   @override
   void dispose() {
     _progress.removeListener(_onProgressChanged);
-    _account?.removeListener(_onProgressChanged);
+    _account?.removeListener(_onAccountChanged);
     super.dispose();
   }
 }

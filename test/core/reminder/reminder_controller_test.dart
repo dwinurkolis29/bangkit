@@ -1,4 +1,6 @@
+import 'package:bangkit/core/account/account_controller.dart';
 import 'package:bangkit/core/progress/progress_controller.dart';
+import 'package:bangkit/core/sync/cloud_profile.dart';
 import 'package:bangkit/core/reminder/reminder_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,4 +121,79 @@ void main() {
       expect(r.isDenied, isFalse);
     },
   );
+
+  group('terhubung ke akun', () {
+    test(
+      'masuk ke akun lama: jam dan sakelar dari cloud dipakai dan dijadwalkan',
+      () async {
+        final prefs = await memoryPrefs();
+        final gateway = FakeGateway();
+        final progress = ProgressController(
+          prefs: prefs,
+          hadith: fakeHadith(),
+          clock: () => now,
+        );
+        final cloud =
+            FakeCloud()
+              ..data['u1'] = const CloudProfile(
+                nickname: 'Fulan',
+                streak: 0,
+                best: 0,
+                reminderOn: true,
+                reminderHour: 21,
+                reminderMinute: 30,
+              );
+        final account = AccountController(
+          prefs: prefs,
+          auth: FakeAuth(),
+          store: cloud,
+          progress: progress,
+        );
+        final reminder = ReminderController(
+          prefs: prefs,
+          gateway: gateway,
+          progress: progress,
+          account: account,
+          clock: () => now,
+        );
+        expect((reminder.hour, reminder.minute), (7, 0));
+
+        await account.signInWithGoogle();
+        await Future<void>.delayed(Duration.zero);
+
+        expect((reminder.hour, reminder.minute), (21, 30));
+        expect(gateway.slots.first.at, DateTime(2026, 10, 9, 21, 30));
+      },
+    );
+
+    test('nama panggilan masuk ke kalimat notifikasi', () async {
+      final prefs = await memoryPrefs();
+      final gateway = FakeGateway();
+      final progress = ProgressController(
+        prefs: prefs,
+        hadith: fakeHadith(),
+        clock: () => now,
+      );
+      final account = AccountController(
+        prefs: prefs,
+        auth: FakeAuth(),
+        store: FakeCloud(),
+        progress: progress,
+      );
+      final reminder = ReminderController(
+        prefs: prefs,
+        gateway: gateway,
+        progress: progress,
+        account: account,
+        clock: () => now,
+      );
+      await reminder.start();
+      expect(gateway.slots.first.body, startsWith('Pagi! '));
+
+      await account.signInWithGoogle();
+      account.completeProfile('Fulan');
+      await Future<void>.delayed(Duration.zero);
+      expect(gateway.slots.first.body, startsWith('Pagi, Fulan!'));
+    });
+  });
 }

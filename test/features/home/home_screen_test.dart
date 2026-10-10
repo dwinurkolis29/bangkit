@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -7,7 +8,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('BANGKIT'), findsOneWidget);
+    expect(find.text('SELAMAT PAGI'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
     expect(find.text('TAHAN'), findsOneWidget);
     expect(
@@ -121,5 +122,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('PENGATURAN'), findsOneWidget);
     expect(find.text('Ingatkan saya'), findsOneWidget);
+  });
+
+  group('sapaan', () {
+    testWidgets('tamu: "Selamat pagi"', (tester) async {
+      await pumpApp(tester);
+      expect(find.text('SELAMAT PAGI'), findsOneWidget);
+    });
+
+    testWidgets('sudah masuk: "Pagi, {nama}"', (tester) async {
+      await pumpApp(
+        tester,
+        authAvailable: true,
+        signedIn: fulan,
+        saved: const {'permissionAsked': true, 'nickname': 'Fulan'},
+      );
+      expect(find.text('PAGI, FULAN'), findsOneWidget);
+    });
+
+    testWidgets('mengikuti jam: sore', (tester) async {
+      await pumpApp(tester, now: DateTime(2026, 10, 9, 16));
+      expect(find.text('SELAMAT SORE'), findsOneWidget);
+    });
+
+    testWidgets('nama panjang dipotong satu baris tanpa meluap', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        authAvailable: true,
+        signedIn: fulan,
+        saved: const {
+          'permissionAsked': true,
+          'nickname': 'NamaYangSangatPanjangSekali',
+        },
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('PAGI, NAMA'), findsOneWidget);
+    });
   });
 }

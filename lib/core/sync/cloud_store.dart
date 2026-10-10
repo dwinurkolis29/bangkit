@@ -1,5 +1,15 @@
 import 'cloud_profile.dart';
 
+/// Cloud tidak terjangkau (offline atau waktu habis). Berbeda dari kesalahan izin
+/// atau konfigurasi, supaya layar bisa menampilkan pesan yang tepat.
+class NetworkUnavailable implements Exception {
+  const NetworkUnavailable([this.detail]);
+  final Object? detail;
+
+  @override
+  String toString() => 'NetworkUnavailable: $detail';
+}
+
 /// Batas ke penyimpanan cloud. Abstrak agar bisa diuji tanpa Firebase.
 abstract class CloudStore {
   /// Profil milik [uid], atau null bila akun belum punya data (akun baru).

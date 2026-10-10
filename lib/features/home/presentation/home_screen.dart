@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/account/account_controller.dart';
 import '../../../core/progress/progress_controller.dart';
 import '../../../core/reminder/reminder_controller.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/utils/date_labels.dart';
+import '../../../core/utils/greeting.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/widgets.dart';
 import 'widgets/hold_button.dart';
 import 'widgets/permission_sheet.dart';
+import 'widgets/restored_banner.dart';
 import 'widgets/streak_card.dart';
 import 'widgets/today_progress.dart';
 
@@ -47,6 +50,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressController>();
+    final account = context.watch<AccountController>();
+    final title = Greeting.title(
+      p.now,
+      signedIn: account.isSignedIn,
+      nickname: account.nickname,
+    );
     final holdLabel = p.done ? 'BACA LAGI' : (p.count > 0 ? 'LANJUT' : 'TAHAN');
     final remaining = 3 - p.count;
 
@@ -64,9 +73,17 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _Header(
                 date: DateLabels.today(p.now),
+                title: title,
                 onSettings: () => Navigator.pushNamed(context, Routes.settings),
               ),
               const SizedBox(height: BkSpace.s14),
+              if (account.showRestored) ...[
+                RestoredBanner(
+                  streak: p.streak,
+                  onClose: account.dismissRestored,
+                ),
+                const SizedBox(height: BkSpace.s14),
+              ],
               StreakCard(
                 streak: p.streak,
                 best: p.best,
@@ -123,9 +140,14 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.date, required this.onSettings});
+  const _Header({
+    required this.date,
+    required this.title,
+    required this.onSettings,
+  });
 
   final String date;
+  final String title;
   final VoidCallback onSettings;
 
   @override
@@ -140,7 +162,12 @@ class _Header extends StatelessWidget {
             children: [
               BkLabel(date),
               const SizedBox(height: BkSpace.s4),
-              Text('Bangkit'.toUpperCase(), style: BkType.title),
+              Text(
+                title.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: BkType.title,
+              ),
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import 'core/account/account_controller.dart';
 import 'core/config/app_config.dart';
 import 'core/progress/progress_controller.dart';
 import 'core/reminder/reminder_controller.dart';
+import 'core/report/report_gateway.dart';
 import 'core/router/app_router.dart';
 import 'core/router/routes.dart';
 import 'theme/theme.dart';
@@ -16,10 +17,12 @@ class BangkitApp extends StatefulWidget {
     required this.progress,
     required this.reminder,
     required this.account,
+    required this.reports,
   });
 
   final ProgressController progress;
   final AccountController account;
+  final ReportGateway reports;
   final ReminderController reminder;
 
   @override
@@ -66,6 +69,7 @@ class _BangkitAppState extends State<BangkitApp> with WidgetsBindingObserver {
         ChangeNotifierProvider.value(value: widget.progress),
         ChangeNotifierProvider.value(value: widget.reminder),
         ChangeNotifierProvider.value(value: widget.account),
+        Provider<ReportGateway>.value(value: widget.reports),
       ],
       child: MaterialApp(
         title: AppConfig.appName,

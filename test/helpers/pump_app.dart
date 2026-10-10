@@ -17,6 +17,7 @@ class AppHarness {
     required this.account,
     required this.auth,
     required this.cloud,
+    required this.reports,
   });
 
   final ProgressController progress;
@@ -25,6 +26,7 @@ class AppHarness {
   final AccountController account;
   final FakeAuth auth;
   final FakeCloud cloud;
+  final FakeReports reports;
 }
 
 /// Menjalankan BangkitApp dengan penyimpanan di memori dan notifikasi palsu.
@@ -34,6 +36,7 @@ Future<AppHarness> pumpApp(
   DateTime? now,
   bool granted = true,
   bool authAvailable = false,
+  bool reportsAvailable = true,
   double logicalHeight = 720,
   AuthUser? signedIn,
   Map<String, CloudProfile> cloudData = const {},
@@ -47,6 +50,7 @@ Future<AppHarness> pumpApp(
   final gateway = FakeGateway(granted: granted);
   final auth = FakeAuth(available: authAvailable, user: signedIn);
   final cloud = FakeCloud()..data.addAll(cloudData);
+  final reports = FakeReports(available: reportsAvailable);
   final progress = ProgressController(
     prefs: prefs,
     hadith: fakeHadith(),
@@ -57,6 +61,7 @@ Future<AppHarness> pumpApp(
     auth: auth,
     store: cloud,
     progress: progress,
+    unsyncedAfter: const Duration(milliseconds: 100),
   );
   final reminder = ReminderController(
     prefs: prefs,
@@ -66,7 +71,12 @@ Future<AppHarness> pumpApp(
     clock: () => clock,
   );
   await tester.pumpWidget(
-    BangkitApp(progress: progress, reminder: reminder, account: account),
+    BangkitApp(
+      progress: progress,
+      reminder: reminder,
+      account: account,
+      reports: reports,
+    ),
   );
   await tester.pump();
   return AppHarness(
@@ -76,6 +86,7 @@ Future<AppHarness> pumpApp(
     account: account,
     auth: auth,
     cloud: cloud,
+    reports: reports,
   );
 }
 

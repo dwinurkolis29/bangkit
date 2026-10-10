@@ -14,6 +14,7 @@ abstract final class BkSpace {
   static const double s20 = 20;
   static const double s24 = 24;
   static const double s30 = 30;
+  static const double s34 = 34;
 }
 
 /// Ukuran tetap lintas layar (design/tokens.json, size.tokens).

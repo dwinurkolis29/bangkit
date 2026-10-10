@@ -57,7 +57,10 @@ class FirebaseAuthGateway implements AuthGateway {
         throw const AuthCancelled();
       }
       debugPrint('Google Sign-In gagal: ${e.code} ${e.description}');
-      throw AuthFailed('google:${e.code.name}');
+      throw AuthFailed(
+        'google:${e.code.name}',
+        network: e.code == GoogleSignInExceptionCode.interrupted,
+      );
     }
   }
 
@@ -68,7 +71,10 @@ class FirebaseAuthGateway implements AuthGateway {
       final result = await _auth.signInWithCredential(credential);
       return _map(result.user)!;
     } on FirebaseAuthException catch (e) {
-      throw AuthFailed('firebase:${e.code}');
+      throw AuthFailed(
+        'firebase:${e.code}',
+        network: e.code == 'network-request-failed',
+      );
     }
   }
 
@@ -80,7 +86,10 @@ class FirebaseAuthGateway implements AuthGateway {
     try {
       await user.reauthenticateWithCredential(credential);
     } on FirebaseAuthException catch (e) {
-      throw AuthFailed('firebase:${e.code}');
+      throw AuthFailed(
+        'firebase:${e.code}',
+        network: e.code == 'network-request-failed',
+      );
     }
   }
 
@@ -103,7 +112,10 @@ class FirebaseAuthGateway implements AuthGateway {
     try {
       await user.delete();
     } on FirebaseAuthException catch (e) {
-      throw AuthFailed('firebase:${e.code}');
+      throw AuthFailed(
+        'firebase:${e.code}',
+        network: e.code == 'network-request-failed',
+      );
     }
     try {
       await _ensureGoogle();

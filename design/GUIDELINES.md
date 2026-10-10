@@ -54,11 +54,12 @@ aksen bila aktif, `dashed` bila 0.
   Hanya satu catatan keadaan tampil sekaligus (petunjuk, selesai, terputus, atau sebagian).
 - **Pembaca:** Tutup + posisi → tiga segmen → kartu hadist (geser) → panah mundur, "← Geser →", panah maju (aksen).
 - **Pengaturan:** Kembali + judul → bagian "Pengingat harian" (sakelar, jam) → peringatan izin bila ditolak → bagian "Tentang".
-- **Sheet bawah:** garis atas tebal, pegangan 40x4, judul kapital, penjelasan, satu tombol utama + satu tombol teks.
-- **Masuk:** eyebrow (Masuk / Daftar · akun baru) + versi → judul 34 sp kapital → penjelasan → kartu contoh hadist → [kotak peringatan] →
-  tombol Google (putih, 52) → "Belum punya akun? Daftar" → tombol teks "Lewati, pakai tanpa akun" → catatan persetujuan. Layar boleh digulir.
+- **Sheet bawah:** garis atas tebal, pegangan 40x4, judul kapital, penjelasan, satu tombol utama + satu tombol teks. Sheet berjudul panjang (Kebijakan privasi, Laporkan kesalahan): kepala tetap dengan tombol Tutup tanpa garis, isi bisa digulir. Sheet Hapus akun: garis atas dan eyebrow `error`, tombol merah penuh.
+- **Toast:** papan `ink` dengan garis aksen 5px di kiri dan tanda centang, 2,6 detik, di atas area aman bawah.
+- **Masuk:** baris atas (panah kembali bila dari Pengaturan; eyebrow; tautan "Lewati" di kanan bila pembukaan pertama) → judul 34 sp kapital → penjelasan →
+  kartu contoh hadist → [kotak peringatan: internet mati / kesalahan lain] → tombol Google (putih, 52) → "Belum punya akun? Daftar" → catatan persetujuan. Layar boleh digulir.
 - **Profil (akun baru):** eyebrow → judul "Assalamu'alaikum" 30 sp → kartu akun (avatar 56) → kolom Nama panggilan → catatan → tombol utama "Mulai hari pertama".
-- **Pengaturan > Akun:** kartu nama/email (avatar 40), Keluar dan Hapus akun berwarna `error`. Belum masuk: satu baris "Masuk dengan Google".
+- **Pengaturan > Akun:** kartu nama/email + status sinkron (avatar 40), baris Nama panggilan (nilai + chevron), Keluar (ink), Hapus akun (`error`). Belum masuk: satu baris "Masuk dengan Google" (kotak putih berlogo G).
 - **Layar penyemangat:** kertas sobek, "+1", angka hari, kalimat penyemangat, satu tombol Kembali ke Beranda.
 
 ## Keputusan PRD yang mengubah desain HTML
@@ -67,6 +68,7 @@ aksen bila aktif, `dashed` bila 0.
 - Tombol "Lanjut membaca" di layar penyemangat dihapus.
 - Label kecil dinaikkan dari 10-11px ke 12 sp.
 - Mode gelap ditunda.
-- Layar Masuk dan Profil ditambahkan (`Bangkit Screens2.html`); tombol "Lewati, pakai tanpa akun" dan "Hapus akun" ditambahkan setelah desain (keputusan login opsional dan syarat Google Play).
+- Desain acuan kini `Bangkit Screens3.html`: layar Masuk/Profil, sapaan Beranda, banner pemulihan, status sinkron, sheet (Keluar, Hapus akun, Nama panggilan, Kebijakan privasi, Laporkan kesalahan), dan toast.
 - Sheet pemilih akun pada desain digantikan pemilih akun Google bawaan Android.
-- Footer Pengaturan: "Hadist tersimpan offline / Hari berturut-turut disinkronkan ke akun" (atau "...tersimpan di ponsel ini" bila tanpa akun).
+- Sapaan Beranda mengikuti jam ponsel (keputusan; desain menulis "Pagi").
+- Label kecil dinaikkan ke 12 sp (desain 10-11px) di semua layar baru.

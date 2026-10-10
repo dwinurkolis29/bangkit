@@ -8,12 +8,12 @@ Tombol bersudut tajam dengan area sentuh besar. Satu widget, empat varian.
 | --- | --- | --- | --- |
 | `primary` | `accent` + bayangan keras `hard`; ditekan: turun 2px, bayangan 2px | Aksi utama (Izinkan, Simpan · 07:00, Salin alamat email) | 52 |
 | `ink` | Hitam penuh, teks `screen` | Aksi utama di layar penyemangat (Kembali ke Beranda) | 52 |
-| `outline` | `screen` + garis `thick`; ditekan: `pressed` | Aksi sekunder (Tutup, Buka pengaturan ponsel) | 44 |
+| `outline` | `screen` + garis `thick`; ditekan: `pressed` | Aksi sekunder (Tutup, Batal, Buka pengaturan ponsel) | 44; 52 di sheet |
 | `text` | Tanpa latar dan garis | Aksi paling ringan (Nanti saja, Lewati, Batal) | 44 |
-| `danger` | `screen` + garis dan teks `error` | Aksi merusak (Hapus akun) | 44 |
+| `danger` | `error` merah penuh, teks `screen` | Aksi merusak yang dikonfirmasi (Hapus akun) | 52 |
 | `google` | Putih (`surface`) + garis `ink`, logo Google di kiri via `leading` | Hanya Masuk/Daftar dengan Google; ikuti pedoman merek Google | 52 |
 
-Props: `label`, `onPressed` (null = nonaktif), `variant`, `icon`, `leading` (widget kustom di kiri label, menggantikan `icon`), `height`, `expand` (bawaan: selebar induk).
+Props: `label`, `onPressed` (null = nonaktif), `variant`, `icon`, `leading` (widget kustom di kiri label, menggantikan `icon`), `trailingIcon` (ikon di kanan, mis. open_in_new), `height`, `expand` (bawaan: selebar induk).
 
 Aturan:
 - Satu `primary` atau `ink` per layar/sheet.

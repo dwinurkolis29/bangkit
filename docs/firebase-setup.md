@@ -58,10 +58,18 @@ Cek di console: **Firestore → users → {uid}** berisi `nickname`, `streak`, `
 | `streak` | Hari berturut-turut terakhir |
 | `best` | Angka terbaik |
 | `lastSuccess` | Tanggal terakhir berhasil, `yyyy-MM-dd` |
+| `reminderOn`, `reminderHour`, `reminderMinute` | Pengaturan pengingat (opsional) |
 | `updatedAt` | Waktu server |
 
-Tidak disimpan: email (hanya di Firebase Auth), riwayat bacaan, hitungan hadist hari ini, jam pengingat, isi hadist.
+Tidak disimpan: email (hanya di Firebase Auth), riwayat bacaan, hitungan hadist hari ini, isi hadist.
 Hadist tetap di dalam APK (`assets/hadith.json`).
+
+## Laporan kesalahan hadist
+
+Laporan masuk ke koleksi **`reports`** (anonim: tanpa identitas akun). Aturan: boleh **dibuat** (juga oleh tamu) dengan isi yang dibatasi
+jenis dan ukurannya; tidak boleh dibaca, diubah, atau dihapus dari aplikasi. Baca laporan lewat **Firestore → reports** di console.
+Field: `hadithId`, `source`, `type` (`arabic`/`translation`/`source`/`other`), `note` (maks 500), `appVersion`, `createdAt`.
+Setiap kali `firebase/firestore.rules` berubah, pasang ulang (`firebase deploy --only firestore:rules`); tanpa itu penulisan field baru ditolak.
 
 ## Syarat Google Play
 

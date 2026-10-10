@@ -4,6 +4,7 @@ import 'package:bangkit/core/account/auth_gateway.dart';
 import 'package:bangkit/core/hadith/hadith.dart';
 import 'package:bangkit/core/hadith/hadith_repository.dart';
 import 'package:bangkit/core/reminder/notification_gateway.dart';
+import 'package:bangkit/core/report/report_gateway.dart';
 import 'package:bangkit/core/reminder/reminder_planner.dart';
 import 'package:bangkit/core/storage/app_prefs.dart';
 import 'package:bangkit/core/sync/cloud_profile.dart';
@@ -73,6 +74,9 @@ class FakeAuth implements AuthGateway {
   /// Bila diisi, masuk menunggu sampai completer ini selesai (uji keadaan memuat).
   Completer<void>? gate;
 
+  /// Sama untuk konfirmasi ulang sebelum hapus akun (uji keadaan "Menghapus…").
+  Completer<void>? reauthGate;
+
   int signIns = 0;
   int signOuts = 0;
   int reauths = 0;
@@ -103,6 +107,7 @@ class FakeAuth implements AuthGateway {
   @override
   Future<void> reauthenticate() async {
     reauths++;
+    await reauthGate?.future;
     _maybeFail();
   }
 
@@ -125,9 +130,16 @@ class FakeCloud implements CloudStore {
   final List<CloudProfile> writes = [];
   bool failRead = false;
 
+  /// Bila true, pembacaan gagal karena offline ([NetworkUnavailable]), bukan izin.
+  bool readOffline = false;
+
+  /// Bila diisi, penulisan menunggu sampai selesai (meniru offline: antrean belum terkirim).
+  Completer<void>? writeGate;
+
   @override
   Future<CloudProfile?> read(String uid) async {
-    if (failRead) throw Exception('offline');
+    if (readOffline) throw const NetworkUnavailable('offline');
+    if (failRead) throw Exception('permission-denied');
     return data[uid];
   }
 
@@ -135,6 +147,7 @@ class FakeCloud implements CloudStore {
   Future<void> write(String uid, CloudProfile profile) async {
     writes.add(profile);
     data[uid] = profile;
+    await writeGate?.future;
   }
 
   @override
@@ -142,4 +155,21 @@ class FakeCloud implements CloudStore {
 
   @override
   Future<void> waitForPendingWrites() async {}
+}
+
+/// Laporan palsu: mencatat yang dikirim.
+class FakeReports implements ReportGateway {
+  FakeReports({this.available = true});
+
+  bool available;
+  final List<ProblemReport> sent = [];
+
+  @override
+  bool get isAvailable => available;
+
+  @override
+  void submit(ProblemReport report) {
+    if (!available) throw const ReportUnavailable();
+    sent.add(report);
+  }
 }

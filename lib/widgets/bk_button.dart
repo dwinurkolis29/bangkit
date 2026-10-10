@@ -16,7 +16,7 @@ enum BkButtonVariant {
   /// Tanpa latar dan garis. Aksi paling ringan (Nanti saja).
   text,
 
-  /// Garis dan teks merah (`error`). Aksi merusak: Hapus akun.
+  /// Merah penuh (`error`), teks `screen`. Aksi merusak yang dikonfirmasi: Hapus akun.
   danger,
 
   /// Putih dengan garis ink, khusus Masuk dengan Google (ikuti pedoman merek Google).
@@ -32,6 +32,7 @@ class BkButton extends StatelessWidget {
     this.variant = BkButtonVariant.primary,
     this.icon,
     this.leading,
+    this.trailingIcon,
     this.height,
     this.expand = true,
   });
@@ -44,6 +45,9 @@ class BkButton extends StatelessWidget {
   /// Widget kustom di kiri label (logo Google); menggantikan [icon].
   final Widget? leading;
 
+  /// Ikon di kanan label (mis. open_in_new).
+  final IconData? trailingIcon;
+
   /// Tinggi bawaan: 52 (primary/ink), 44 (outline/text).
   final double? height;
   final bool expand;
@@ -52,6 +56,7 @@ class BkButton extends StatelessWidget {
       height ??
       (variant == BkButtonVariant.primary ||
               variant == BkButtonVariant.ink ||
+              variant == BkButtonVariant.danger ||
               variant == BkButtonVariant.google
           ? BkSize.nav
           : BkSize.tap);
@@ -82,11 +87,9 @@ class BkButton extends StatelessWidget {
             null,
           ),
           BkButtonVariant.danger => (
-            pressed ? BkColors.pressed : BkColors.screen,
             BkColors.error,
-            const Border.fromBorderSide(
-              BorderSide(color: BkColors.error, width: BkBorderWidth.thick),
-            ),
+            BkColors.screen,
+            null,
             null,
           ),
           BkButtonVariant.google => (
@@ -131,6 +134,10 @@ class BkButton extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (trailingIcon != null) ...[
+                  const SizedBox(width: BkSpace.s8),
+                  Icon(trailingIcon, size: 18, color: fg),
+                ],
               ],
             ),
           ),

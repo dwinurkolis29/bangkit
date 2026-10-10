@@ -1,8 +1,10 @@
 import 'package:bangkit/core/account/account_controller.dart';
 import 'package:bangkit/core/account/auth_gateway.dart';
 import 'package:bangkit/core/progress/progress_controller.dart';
+import 'package:bangkit/core/storage/app_prefs.dart';
 import 'package:bangkit/core/sync/cloud_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
 
 import '../../helpers/fakes.dart';
 
@@ -13,13 +15,14 @@ void main() {
   late FakeCloud cloud;
   late ProgressController progress;
   late AccountController account;
+  late AppPrefs prefs;
 
   Future<void> setUpAccount({
     Map<String, Object> saved = const {},
     bool available = true,
     AuthUser? user,
   }) async {
-    final prefs = await memoryPrefs(saved);
+    prefs = await memoryPrefs(saved);
     auth = FakeAuth(available: available, user: user);
     cloud = FakeCloud();
     progress = ProgressController(
@@ -32,6 +35,7 @@ void main() {
       auth: auth,
       store: cloud,
       progress: progress,
+      unsyncedAfter: const Duration(milliseconds: 100),
     );
   }
 
@@ -334,6 +338,167 @@ void main() {
     expect(
       const AuthUser(uid: 'x', displayName: '', email: 'b@x.id').initials,
       'B',
+    );
+  });
+
+  group('desain 3: pemulihan, pengingat, status sinkron', () {
+    test(
+      'akun lama berkemajuan: banner dipulihkan tampil sampai ditutup',
+      () async {
+        await setUpAccount();
+        cloud.data['u1'] = CloudProfile(
+          nickname: 'Fulan',
+          streak: 18,
+          best: 31,
+          lastSuccess: DateTime(2026, 10, 8),
+        );
+        expect(account.showRestored, isFalse);
+        await account.signInWithGoogle();
+        expect(account.showRestored, isTrue);
+        account.dismissRestored();
+        expect(account.showRestored, isFalse);
+      },
+    );
+
+    test('akun baru: tidak ada banner dipulihkan', () async {
+      await setUpAccount();
+      await account.signInWithGoogle();
+      expect(account.showRestored, isFalse);
+    });
+
+    test('keluar mengosongkan banner', () async {
+      await setUpAccount();
+      cloud.data['u1'] = CloudProfile(
+        nickname: 'F',
+        streak: 2,
+        best: 2,
+        lastSuccess: DateTime(2026, 10, 8),
+      );
+      await account.signInWithGoogle();
+      await account.signOut();
+      expect(account.showRestored, isFalse);
+    });
+
+    test(
+      'pengaturan pengingat dari akun menggantikan milik ponsel saat masuk',
+      () async {
+        await setUpAccount(
+          saved: {'reminderHour': 7, 'reminderMinute': 0, 'reminderOn': true},
+        );
+        cloud.data['u1'] = const CloudProfile(
+          nickname: 'Fulan',
+          streak: 0,
+          best: 0,
+          reminderOn: false,
+          reminderHour: 21,
+          reminderMinute: 30,
+        );
+        await account.signInWithGoogle();
+        await Future<void>.delayed(Duration.zero);
+        final saved = cloud.data['u1']!;
+        expect(
+          (saved.reminderOn, saved.reminderHour, saved.reminderMinute),
+          (false, 21, 30),
+        );
+      },
+    );
+
+    test('akun baru: pengaturan pengingat ponsel ikut ke cloud', () async {
+      await setUpAccount(
+        saved: {'reminderHour': 5, 'reminderMinute': 0, 'reminderOn': true},
+      );
+      await account.signInWithGoogle();
+      account.completeProfile('Fulan');
+      await Future<void>.delayed(Duration.zero);
+      final saved = cloud.data['u1']!;
+      expect(
+        (saved.reminderOn, saved.reminderHour, saved.reminderMinute),
+        (true, 5, 0),
+      );
+    });
+
+    test('ubah jam pengingat saat masuk: ditulis ulang ke cloud', () async {
+      await setUpAccount();
+      await account.signInWithGoogle();
+      account.completeProfile('Fulan');
+      await Future<void>.delayed(Duration.zero);
+      final before = cloud.writes.length;
+      // Pengaturan diubah di ponsel lalu akun dikabari (seperti ReminderController).
+      prefs.writeReminderTime(21, 15);
+      account.onSettingsChanged();
+      await Future<void>.delayed(Duration.zero);
+      expect(cloud.writes.length, greaterThan(before));
+    });
+
+    test('gagal baca karena offline: AuthFailed berjenis jaringan', () async {
+      await setUpAccount();
+      cloud.readOffline = true;
+      await expectLater(
+        account.signInWithGoogle(),
+        throwsA(isA<AuthFailed>().having((e) => e.network, 'network', isTrue)),
+      );
+    });
+
+    test('gagal baca karena izin: bukan jenis jaringan', () async {
+      await setUpAccount();
+      cloud.failRead = true;
+      await expectLater(
+        account.signInWithGoogle(),
+        throwsA(isA<AuthFailed>().having((e) => e.network, 'network', isFalse)),
+      );
+    });
+
+    test(
+      'status sinkron: penulisan tertahan lewat batas → belum terkirim, pulih saat terkirim',
+      () async {
+        await setUpAccount();
+        await account.signInWithGoogle();
+        account.completeProfile('Fulan');
+        await Future<void>.delayed(Duration.zero);
+        expect(account.hasUnsynced, isFalse);
+
+        final gate = Completer<void>();
+        cloud.writeGate = gate;
+        account.updateNickname('Budi');
+        expect(
+          account.hasUnsynced,
+          isFalse,
+          reason: 'belum lewat batas, jangan berkedip',
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+        expect(account.unsyncedChanges, 1);
+
+        gate.complete();
+        await Future<void>.delayed(Duration.zero);
+        expect(account.hasUnsynced, isFalse);
+      },
+    );
+
+    test('Keluar saat offline tidak menunggu penulisan tertunda', () async {
+      await setUpAccount();
+      await account.signInWithGoogle();
+      account.completeProfile('Fulan');
+      await Future<void>.delayed(Duration.zero);
+      cloud.writeGate = Completer<void>();
+      account.updateNickname('Budi');
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(account.hasUnsynced, isTrue);
+
+      await account.signOut();
+      expect(account.isSignedIn, isFalse);
+    });
+
+    test(
+      'ubah nama panggilan: dipangkas 20 huruf dan ditulis ke cloud',
+      () async {
+        await setUpAccount();
+        await account.signInWithGoogle();
+        account.completeProfile('Fulan');
+        account.updateNickname('  ${'z' * 40}  ');
+        await Future<void>.delayed(Duration.zero);
+        expect(account.nickname, 'z' * 20);
+        expect(cloud.data['u1']!.nickname, 'z' * 20);
+      },
     );
   });
 }

@@ -44,8 +44,8 @@ lib/
   features/
     home/presentation/         // home_screen.dart, widgets/{hold_button,streak_card,today_progress,permission_sheet}
     reader/presentation/       // reader_screen.dart, widgets/{hadith_card,celebrate_overlay}
-    settings/presentation/     // settings_screen.dart, widgets/{settings_row,account_section,delete_account_sheet,denied_notice,time_sheet,info_sheets}
-    auth/presentation/         // auth_screen.dart, profile_screen.dart, widgets/google_logo.dart
+    settings/presentation/     // settings_screen.dart, widgets/{settings_row,account_section,logout_sheet,delete_account_sheet,nickname_sheet,report_sheet,denied_notice,time_sheet}
+    auth/presentation/         // auth_screen.dart, profile_screen.dart
 test/                          // core/, features/, helpers/
 design/                        // tokens.json, GUIDELINES.md, components/, fonts/
 assets/hadith.json
@@ -92,6 +92,8 @@ Screen (context.watch<Controller>())
   saat aplikasi dibuka kembali, salinan cloud dibaca dan digabung lewat `StreakService.merge` (fungsi murni). Layar tidak pernah menunggu jaringan.
 - **Layar awal:** `BangkitApp._initialRoute`: perlu profil → Profil; perlu masuk (Firebase siap, belum masuk, belum Lewati) → Masuk; selain itu Beranda.
   Memakai `onGenerateInitialRoutes` agar hanya satu layar awal.
+- **Status sinkron:** `AccountController` menghitung penulisan yang belum dikonfirmasi server (`unsyncedChanges`); dipakai Pengaturan (baris status) dan sheet Keluar.
+- **Pengingat di akun:** `ReminderController` memberi tahu akun saat jam/sakelar berubah; akun menulisnya ke cloud dan, saat masuk ke akun lama, menimpa pengaturan ponsel.
 - **Tanpa Firebase:** `main` membungkus `Firebase.initializeApp()` dengan try/catch. Gagal atau `google-services.json` tidak ada → `AuthGateway.isAvailable` false →
   tidak ada layar Masuk dan tidak ada bagian Akun; aplikasi jalan seperti sebelum akun ada.
 - **Waktu:** semua lewat `Clock` yang bisa diganti di tes. Hari mengikuti tanggal di ponsel (PRD bagian 8).
@@ -105,6 +107,9 @@ Screen (context.watch<Controller>())
 | Izin notifikasi ditolak | `ReminderController.isDenied` → peringatan di Pengaturan + tombol ke pengaturan ponsel; aplikasi tetap penuh |
 | Ditutup di tengah baca | `count` tersimpan; Pembaca dibuka lagi mulai dari hadist terakhir |
 | Ditutup paksa | Penyimpanan ditulis setiap perubahan; tes memverifikasi |
+| Offline saat menyimpan ke akun | Penulisan tertahan > 3 dtk dianggap belum terkirim: Pengaturan menampilkan "Offline · N perubahan belum terkirim"; konfirmasi Keluar memperingatkan dan menawarkan "Tetap keluar" |
+| Gagal masuk | `AuthFailed.network` membedakan "Tidak ada koneksi internet" dari "Terjadi kesalahan di pihak kami" (izin, konfigurasi) |
+| Laporan kesalahan | `ReportGateway.submit` tidak ditunggu (antre offline); toast langsung; tanpa Firebase muncul "Laporan belum bisa dikirim" |
 | Masuk lalu ditutup sebelum isi nama | `needsProfile`: dibuka lagi langsung ke layar Profil |
 | Data cloud tak terbaca saat masuk | Keluar lagi dan tampilkan "Gagal masuk"; tidak menimpa apa pun |
 | Keluar | Data ponsel dikosongkan; salinan tetap di cloud. Bila offline, perubahan terakhir yang belum terkirim bisa hilang (menunggu maks 3 detik) |

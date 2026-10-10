@@ -1,18 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/account/account_controller.dart';
 import '../../../core/account/auth_gateway.dart';
-import '../../../core/config/app_config.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/privacy_sheet.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/widgets.dart';
-import 'widgets/google_logo.dart';
 
 /// Masuk / Daftar dengan Google. Satu tombol untuk keduanya; akun baru menambah
 /// satu langkah (nama panggilan). Bisa dilewati: aplikasi jalan penuh tanpa akun.
+///
+/// Dua asal: pembukaan pertama (ada tautan "Lewati" di kanan atas) atau dari
+/// Pengaturan (ada panah kembali, tanpa Lewati).
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -20,9 +21,11 @@ class AuthScreen extends StatefulWidget {
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
+enum _AuthError { none, network, other }
+
 class _AuthScreenState extends State<AuthScreen> {
   bool _register = false;
-  bool _error = false;
+  _AuthError _error = _AuthError.none;
   final _privacyTap = TapGestureRecognizer();
 
   @override
@@ -40,7 +43,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _google() async {
     final account = context.read<AccountController>();
     if (account.isBusy) return;
-    setState(() => _error = false);
+    setState(() => _error = _AuthError.none);
     try {
       final outcome = await account.signInWithGoogle();
       if (!mounted) return;
@@ -51,25 +54,54 @@ class _AuthScreenState extends State<AuthScreen> {
       // Pengguna menutup pemilih akun: tidak ada pesan.
     } on AuthFailed catch (e) {
       debugPrint('Masuk gagal: $e');
-      if (mounted) setState(() => _error = true);
+      if (!mounted) return;
+      setState(
+        () => _error = e.network ? _AuthError.network : _AuthError.other,
+      );
     }
   }
 
-  /// "Lewati": dari pembukaan pertama langsung ke Beranda; dari Pengaturan kembali saja.
+  /// Dari pembukaan pertama langsung ke Beranda (kartu izin muncul di sana).
   void _skip() {
-    final account = context.read<AccountController>();
-    if (Navigator.canPop(context)) {
-      Navigator.pop(context);
-    } else {
-      account.skip();
-      Navigator.pushNamedAndRemoveUntil(context, Routes.home, (_) => false);
+    context.read<AccountController>().skip();
+    Navigator.pushNamedAndRemoveUntil(context, Routes.home, (_) => false);
+  }
+
+  ({String eyebrow, String title, String sub}) _copy(bool fromSettings) {
+    if (fromSettings) {
+      return _register
+          ? (
+            eyebrow: 'Daftar · dari Pengaturan',
+            title: 'Buat akun.',
+            sub:
+                'Hari berturut-turut di ponsel ini akan dipindahkan ke akun barumu.',
+          )
+          : (
+            eyebrow: 'Masuk · dari Pengaturan',
+            title: 'Simpan kemajuanmu.',
+            sub:
+                'Masuk agar hari berturut-turut di ponsel ini tersimpan ke akun dan tidak hilang saat ganti ponsel.',
+          );
     }
+    return _register
+        ? (
+          eyebrow: 'Daftar · akun baru',
+          title: 'Mulai hari pertamamu.',
+          sub:
+              'Buat akun dengan Google. Tidak perlu kata sandi, cukup 1 menit sehari.',
+        )
+        : (
+          eyebrow: 'Masuk',
+          title: 'Selamat datang kembali.',
+          sub: 'Masuk untuk melanjutkan hari berturut-turutmu.',
+        );
   }
 
   @override
   Widget build(BuildContext context) {
     final busy = context.watch<AccountController>().isBusy;
-    final reg = _register;
+    final fromSettings = Navigator.canPop(context);
+    final copy = _copy(fromSettings);
 
     return Scaffold(
       body: SafeArea(
@@ -90,45 +122,39 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: BkLabel(
-                                reg ? 'Daftar · akun baru' : 'Masuk',
-                              ),
-                            ),
-                            const SizedBox(width: BkSpace.s8),
-                            BkLabel(
-                              '${AppConfig.appName} · v${AppConfig.version}',
-                            ),
-                          ],
+                        _TopBar(
+                          eyebrow: copy.eyebrow,
+                          onBack:
+                              fromSettings
+                                  ? () => Navigator.pop(context)
+                                  : null,
+                          onSkip: fromSettings || busy ? null : _skip,
                         ),
                         const SizedBox(height: BkSpace.s16),
-                        Text(
-                          (reg
-                                  ? 'Mulai hari pertamamu.'
-                                  : 'Selamat datang kembali.')
-                              .toUpperCase(),
-                          style: BkType.displayLg,
-                        ),
+                        Text(copy.title.toUpperCase(), style: BkType.displayLg),
                         const SizedBox(height: BkSpace.s16),
                         Text(
-                          reg
-                              ? 'Buat akun dengan Google. Tidak perlu kata sandi, cukup 1 menit sehari.'
-                              : 'Masuk untuk melanjutkan hari berturut-turutmu.',
+                          copy.sub,
                           style: BkType.body.copyWith(color: BkColors.inkSoft),
                         ),
                         const SizedBox(height: BkSpace.s16),
                         const _SampleCard(),
                         const Spacer(),
                         const SizedBox(height: BkSpace.s16),
-                        if (_error && !busy) ...[
-                          const BkAlertBox(
-                            icon: Icons.error_sharp,
-                            bold: 'Gagal masuk dengan Google.',
-                            text: 'Periksa koneksi internet lalu coba lagi.',
-                          ),
+                        if (_error != _AuthError.none && !busy) ...[
+                          _error == _AuthError.network
+                              ? const BkAlertBox(
+                                icon: Icons.wifi_off_sharp,
+                                bold: 'Tidak ada koneksi internet.',
+                                text:
+                                    'Sambungkan ke Wi-Fi atau data seluler, lalu coba lagi.',
+                              )
+                              : const BkAlertBox(
+                                icon: Icons.error_sharp,
+                                bold: 'Gagal masuk dengan Google.',
+                                text:
+                                    'Terjadi kesalahan di pihak kami. Coba lagi beberapa saat lagi.',
+                              ),
                           const SizedBox(height: BkSpace.s16),
                         ],
                         Opacity(
@@ -137,11 +163,11 @@ class _AuthScreenState extends State<AuthScreen> {
                             label:
                                 busy
                                     ? 'Menghubungkan…'
-                                    : (reg
+                                    : (_register
                                         ? 'Daftar dengan Google'
                                         : 'Masuk dengan Google'),
                             variant: BkButtonVariant.google,
-                            leading: busy ? null : const GoogleLogo(),
+                            leading: busy ? null : const BkGoogleLogo(),
                             onPressed: busy ? null : _google,
                           ),
                         ),
@@ -150,7 +176,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              reg ? 'Sudah punya akun?' : 'Belum punya akun?',
+                              _register
+                                  ? 'Sudah punya akun?'
+                                  : 'Belum punya akun?',
                               style: BkType.bodySm.copyWith(
                                 color: BkColors.inkSoft,
                               ),
@@ -161,8 +189,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                   busy
                                       ? null
                                       : () => setState(() {
-                                        _register = !reg;
-                                        _error = false;
+                                        _register = !_register;
+                                        _error = _AuthError.none;
                                       }),
                               builder:
                                   (context, _) => Padding(
@@ -171,7 +199,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       vertical: BkSpace.s14,
                                     ),
                                     child: Text(
-                                      reg ? 'Masuk' : 'Daftar',
+                                      _register ? 'Masuk' : 'Daftar',
                                       style: BkType.bodySm.copyWith(
                                         fontWeight: FontWeight.w700,
                                         decoration: TextDecoration.underline,
@@ -180,11 +208,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                             ),
                           ],
-                        ),
-                        BkButton(
-                          label: 'Lewati, pakai tanpa akun',
-                          variant: BkButtonVariant.text,
-                          onPressed: busy ? null : _skip,
                         ),
                         const SizedBox(height: BkSpace.s6),
                         Text.rich(
@@ -211,6 +234,53 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ),
         ),
+      ),
+    );
+  }
+}
+
+/// Baris atas: panah kembali (dari Pengaturan), eyebrow, dan tautan Lewati
+/// (pembukaan pertama).
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.eyebrow, this.onBack, this.onSkip});
+
+  final String eyebrow;
+  final VoidCallback? onBack;
+  final VoidCallback? onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BkSize.tap),
+      child: Row(
+        children: [
+          if (onBack != null) ...[
+            BkIconButton(
+              icon: Icons.arrow_back_sharp,
+              semanticLabel: 'Kembali ke Pengaturan',
+              onPressed: onBack,
+            ),
+            const SizedBox(width: BkSpace.s12),
+          ],
+          Expanded(child: BkLabel(eyebrow)),
+          if (onBack == null)
+            BkPressable(
+              onTap: onSkip,
+              builder:
+                  (context, _) => Container(
+                    constraints: const BoxConstraints(minHeight: BkSize.tap),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: BkSpace.s4),
+                    child: Text(
+                      'Lewati',
+                      style: BkType.button.copyWith(
+                        fontSize: 13,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+            ),
+        ],
       ),
     );
   }

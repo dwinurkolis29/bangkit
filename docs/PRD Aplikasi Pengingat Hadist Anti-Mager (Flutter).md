@@ -23,7 +23,7 @@ Bangkit adalah aplikasi Flutter yang sengaja dibuat sederhana: tahan satu tombol
 | Platform | Android lebih dulu, iOS menyusul (Flutter) |
 | Bahasa | Indonesia |
 | Konten | Hadist: teks Arab, terjemahan, dan sumber |
-| Versi dokumen | 0.7 (akun Google opsional dengan Firebase) |
+| Versi dokumen | 0.8 (desain akun lengkap: Screens3) |
 
 Angka target di dokumen ini adalah usulan dan bisa diubah.
 
@@ -124,13 +124,29 @@ MVP hanya berisi 4 fitur yang membentuk inti pengalaman: tahan, baca, geser, dan
 
 *Sebagai pengguna, saya ingin hari berturut-turut saya aman saat ganti ponsel, tanpa dipaksa membuat akun.*
 
-- Pembukaan pertama menampilkan layar Masuk. Ada tombol **Masuk dengan Google** dan tombol **Lewati, pakai tanpa akun**. Memilih Lewati tidak ditanya lagi; Pengaturan tetap menawarkan Masuk.
+- Pembukaan pertama menampilkan layar Masuk. Ada tombol **Masuk dengan Google** dan tautan **Lewati** di kanan atas. Memilih Lewati tidak ditanya lagi; Pengaturan tetap menawarkan Masuk.
 - Satu tombol Google untuk Masuk dan Daftar. Akun baru menambah satu langkah: konfirmasi **nama panggilan** (terisi usulan dari nama Google). Nama dipakai di notifikasi.
 - Akun lama: data cloud digabung ke ponsel. Yang berhasil paling baru menang; angka terbaik diambil yang terbesar. Jika perangkat lain sudah menyelesaikan hari ini, hari ini ikut selesai.
 - Setelah masuk, perubahan hari berturut-turut disalin ke cloud dan dicocokkan lagi saat aplikasi dibuka. Tampilan selalu membaca dari ponsel, jadi tetap jalan offline; salinan terkirim saat internet kembali.
-- Gagal masuk: pesan "Gagal masuk dengan Google. Periksa koneksi internet lalu coba lagi." Membatalkan pemilih akun tidak menampilkan pesan.
-- Pengaturan > Akun: nama, email, **Keluar** (data di ponsel dikosongkan; salinan tetap di akun) dan **Hapus akun** (konfirmasi Google, menghapus data cloud dan akun; syarat Google Play).
-- Yang disimpan di cloud hanya: nama panggilan, hari berturut-turut, angka terbaik, tanggal terakhir berhasil. Tidak ada riwayat bacaan, email di basis data, iklan, atau analitik.
+- Gagal masuk punya dua pesan: **Tidak ada koneksi internet.** (offline) dan **Gagal masuk dengan Google. Terjadi kesalahan di pihak kami.** (selain itu). Membatalkan pemilih akun tidak menampilkan pesan.
+- Layar Masuk bisa dibuka dari Pengaturan (panah kembali, tanpa Lewati, teks "Simpan kemajuanmu.").
+- Masuk ke akun lama yang punya kemajuan: Beranda menampilkan banner "N hari berturut-turut dipulihkan. Digabung dengan bacaan di ponsel ini." (bisa ditutup).
+- Beranda menyapa sesuai jam ponsel: "Pagi/Siang/Sore/Malam, {nama}" bila masuk; "Selamat pagi/…" bila tamu.
+- Jam pengingat dan sakelar Ingatkan saya ikut tersimpan di akun dan dipulihkan saat masuk di ponsel lain.
+- Pengaturan > Akun: nama, email, status sinkron ("Tersinkron" atau "Offline · N perubahan belum terkirim"), **Nama panggilan** (bisa diubah, maks 20 huruf), **Keluar**, dan **Hapus akun**.
+- **Keluar** meminta konfirmasi: data di ponsel dikosongkan, salinan tetap di akun. Bila ada perubahan belum terkirim (offline) tampil peringatan dan tombol "Tetap keluar".
+- **Hapus akun** (syarat Google Play) meminta konfirmasi dengan daftar yang dihapus, lalu konfirmasi ulang lewat Google; menghapus data cloud dan akun. Ada keadaan "Menghapus…" (tidak bisa ditutup) dan "Gagal menghapus akun".
+- Belum masuk: Pengaturan menampilkan baris "Masuk dengan Google" dan footer "Belum masuk · Semua data tersimpan di ponsel ini".
+- Toast singkat: "Nama panggilan disimpan.", "Laporan terkirim. Terima kasih.", "Akun dan semua datanya sudah dihapus."
+- Yang disimpan di cloud hanya: nama panggilan, hari berturut-turut, angka terbaik, tanggal terakhir berhasil, serta jam dan sakelar pengingat. Email dan nama Google hanya ada di Firebase Authentication. Tidak ada riwayat bacaan, iklan, atau analitik.
+
+### F-06 Laporkan kesalahan hadist
+
+*Sebagai pengguna, saya ingin melaporkan hadist yang keliru, agar isinya terjaga.*
+
+- Pengaturan > Laporkan kesalahan hadist membuka sheet: pilih salah satu dari 3 hadist hari ini, jenis kesalahan (Teks Arab, Terjemahan, Sumber atau derajat, Lainnya), keterangan opsional (maks 500 huruf), lalu **Kirim laporan**.
+- Laporan dikirim ke koleksi Firestore `reports` dan bersifat anonim (tanpa identitas akun). Tamu juga bisa mengirim. Saat offline laporan diantre dan terkirim nanti. Aplikasi tidak bisa membaca kembali laporan; peninjau membacanya lewat Firebase Console.
+- Setelah terkirim tampil toast "Laporan terkirim. Terima kasih."
 
 ## 5. Alur dan desain antarmuka
 
@@ -142,7 +158,7 @@ Melepas tahanan lebih awal tidak membuat apa-apa dan pengguna tinggal mencoba la
 
 | Layar | Isi | Fitur |
 | --- | --- | --- |
-| Masuk | Masuk/Daftar dengan Google, Lewati, kebijakan privasi | F-05 |
+| Masuk | Masuk/Daftar dengan Google, Lewati (atau panah kembali dari Pengaturan), kebijakan privasi | F-05 |
 | Profil (akun baru) | Konfirmasi nama panggilan | F-05 |
 | Beranda | Angka hari berturut-turut, status hari ini, tombol tahan besar, ikon pengaturan di pojok | F-01, F-03 |
 | Pembaca hadist | Kartu hadist yang digeser, tombol panah, penanda posisi, tombol Tutup | F-02 |
@@ -156,7 +172,7 @@ Tidak ada menu bawah atau tab; semua dimulai dari Beranda. Pembaca hadist terbuk
 - MVP hanya mode terang (sesuai desain); mode gelap ditunda.
 - Teks Arab 26 sp (font Amiri), terjemahan 16 sp, dan mengikuti ukuran huruf ponsel; huruf antarmuka memakai Courier Prime; label kecil minimal 12 sp (desain perlu disesuaikan dari 10-11 px).
 - Tombol dan area sentuh besar; bahasa ramah dan tanpa istilah teknis.
-- Desain layar beserta semua kondisinya ada di `Bangkit Screens2.html` (menggantikan `Bangkit Screens.html`) dan menjadi acuan tampilan. Tombol Lewati pada layar Masuk ditambahkan setelah desain (keputusan: login boleh dilewati).
+- Desain layar beserta semua kondisinya ada di `Bangkit Screens3.html` (menggantikan versi sebelumnya) dan menjadi acuan tampilan.
 
 ## 6. Kebutuhan non-fungsional
 
@@ -181,7 +197,8 @@ Inti berjalan di dalam aplikasi. Satu-satunya layanan luar adalah Firebase untuk
 | State management | provider | Cukup untuk 3 layar; tidak perlu Riverpod atau Bloc |
 | Penyimpanan data | shared\_preferences | Sumber data tampilan: hari berturut-turut dan jam pengingat; tetap jalan offline |
 | Akun (opsional) | firebase\_auth, google\_sign\_in | Masuk dengan Google; dilewati bila Firebase belum dikonfigurasi |
-| Cloud (opsional) | cloud\_firestore, firebase\_core | Satu dokumen `users/{uid}`; cache offline bawaan; aturan di `firebase/firestore.rules`; panduan di `docs/firebase-setup.md` |
+| Cloud (opsional) | cloud\_firestore, firebase\_core | Dokumen `users/{uid}` dan koleksi `reports`; cache offline bawaan; aturan di `firebase/firestore.rules`; panduan di `docs/firebase-setup.md` |
+| Buka tautan | url\_launcher | Hanya untuk "Baca versi lengkap" kebijakan privasi |
 | Isi hadist | Satu file JSON di folder assets | Dibaca saat aplikasi dibuka |
 | Notifikasi | flutter\_local\_notifications + timezone + flutter\_timezone | Pengingat harian dari dalam ponsel; zona waktu mengikuti ponsel |
 | Getar dan gestur | Bawaan Flutter (HapticFeedback, GestureDetector, AnimationController, PageView) | Tanpa package tambahan |
@@ -231,6 +248,16 @@ Data cukup berupa satu file hadist dan beberapa angka yang disimpan di ponsel; k
 | nickname | Nama panggilan |
 | streak, best | Hari berturut-turut dan angka terbaik |
 | lastSuccess | Tanggal terakhir berhasil |
+| reminderOn, reminderHour, reminderMinute | Pengaturan pengingat (opsional; akun lama belum punya) |
+
+**Laporan kesalahan (koleksi `reports`, anonim)**
+
+| Field | Isi |
+| --- | --- |
+| hadithId, source | Hadist yang dilaporkan |
+| type | arabic, translation, source, atau other |
+| note | Keterangan (maks 500 huruf) |
+| appVersion, createdAt | Versi aplikasi dan waktu server |
 
 **Format file `hadith.json` (contoh isian)**
 
@@ -302,6 +329,7 @@ Diputuskan: opsi A untuk MVP. Opsi B dan C tidak dipakai di MVP dan hanya dipert
 - Berhasil paling baru menang; jika tanggal sama, angka lebih besar menang.
 - Angka terbaik = yang terbesar dari ponsel, cloud, dan hasil.
 - Cloud menyatakan hari ini sudah berhasil: hari ini ikut selesai di ponsel.
+- Pengaturan pengingat dari akun menggantikan milik ponsel saat masuk (bila akun sudah punya); akun baru membawa pengaturan ponsel ke cloud.
 - Keluar mengosongkan data ponsel agar tidak tercampur dengan akun lain.
 
 **Aturan hari berturut-turut**
@@ -375,6 +403,8 @@ Risiko terbesar adalah kesalahan isi hadist dan pengguna yang berhenti setelah b
 - [ ] Teks kebijakan privasi untuk toko aplikasi (kini juga mencakup akun Google dan data di cloud).
 - [ ] Proyek Firebase, sidik jari SHA-1/SHA-256, dan `google-services.json` (lihat `docs/firebase-setup.md`).
 - [ ] URL web permintaan hapus akun/data untuk formulir Data safety Google Play.
+- [ ] URL kebijakan privasi lengkap (tombol "Baca versi lengkap" memakai placeholder `AppConfig.privacyPolicyUrl`) dan teks final yang ditinjau tim legal.
+- [ ] Siapa yang membaca laporan di koleksi `reports` dan alurnya (sementara: lewat Firebase Console).
 - [ ] Apakah iOS perlu Sign in with Apple (periksa pedoman App Store saat iOS dikerjakan).
 
 **Glosarium**
@@ -397,3 +427,4 @@ Risiko terbesar adalah kesalahan isi hadist dan pengguna yang berhenti setelah b
 | 0.5 | 2026-10-09 | Ditambah opsi pengambilan data hadist lewat API |
 | 0.6 | 2026-10-09 | Keputusan: nama Bangkit, terjemahan ditulis sendiri, opsi data A, tombol Lanjut membaca dihapus, mode gelap ditunda |
 | 0.7 | 2026-10-09 | Akun Google opsional (F-05) dengan Firebase Auth + Firestore; login boleh dilewati; layar Masuk dan Profil; hapus akun |
+| 0.8 | 2026-10-10 | Desain Screens3: sapaan sesuai jam, banner pemulihan, status sinkron, ubah nama panggilan, konfirmasi Keluar/Hapus akun, jam pengingat di akun, pesan gagal berbeda, laporan kesalahan (F-06) ke Firestore, kebijakan privasi dengan tautan lengkap |

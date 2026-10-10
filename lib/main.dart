@@ -10,6 +10,7 @@ import 'core/hadith/hadith_repository.dart';
 import 'core/progress/progress_controller.dart';
 import 'core/reminder/notification_gateway.dart';
 import 'core/reminder/reminder_controller.dart';
+import 'core/report/firestore_report_gateway.dart';
 import 'core/storage/app_prefs.dart';
 import 'core/sync/cloud_profile.dart';
 import 'core/sync/cloud_store.dart';
@@ -52,7 +53,14 @@ Future<void> main() async {
     account: account,
   );
 
-  runApp(BangkitApp(progress: progress, reminder: reminder, account: account));
+  runApp(
+    BangkitApp(
+      progress: progress,
+      reminder: reminder,
+      account: account,
+      reports: FirestoreReportGateway(ready: firebaseReady),
+    ),
+  );
 }
 
 Future<bool> _initFirebase() async {

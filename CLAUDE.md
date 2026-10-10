@@ -20,14 +20,15 @@ lib/
   core/                // lintas fitur, bukan UI design system
     config/            // AppConfig (target harian, jam bawaan, email lapor)
     account/           // AuthGateway (+Firebase), AccountController: masuk opsional, keluar, hapus akun, sinkron
-    sync/              // CloudProfile, CloudStore (+Firestore): salinan hari berturut-turut di cloud
+    sync/              // CloudProfile, CloudStore (+Firestore): salinan hari berturut-turut, nama, pengingat di cloud
+    report/            // ReportGateway (+Firestore): laporan kesalahan hadist anonim ke koleksi reports
     hadith/            // Hadith + HadithRepository (assets/hadith.json)
     progress/          // Progress, StreakService (aturan), ProgressController
     reminder/          // ReminderPlanner (jadwal+kalimat), NotificationGateway, ReminderController
     storage/           // AppPrefs (satu-satunya pemilik kunci shared_preferences)
     router/            // Routes + AppRouter (composition root navigasi)
     utils/             // Clock, DateLabels
-    widgets/           // helper non-design-system lintas fitur (privacy_sheet)
+    widgets/           // helper non-design-system lintas fitur (privacy_sheet: dipakai layar Masuk dan Pengaturan)
   theme/               // token design system: BkColors, BkType, BkSpace, borders/shadows, AppTheme
   widgets/             // komponen design system Bk*, satu per file + widgets.dart (barrel)
   features/
@@ -73,10 +74,11 @@ Saat ini semua data milik lintas fitur sehingga tinggal di `core/`.
     (`ProgressController`); cloud hanya salinan. Jangan membuat layar bergantung pada jaringan, dan jangan `await` penulisan Firestore dari UI
     (offline akan menggantung). Firebase hanya **Auth + Firestore**: tanpa Analytics, Crashlytics, atau Remote Config tanpa keputusan PRD.
     Bila `google-services.json` belum ada, `AuthGateway.isAvailable` false dan semua jalur akun tersembunyi.
-    Data yang boleh ke cloud: nama panggilan, hari berturut-turut, angka terbaik, tanggal terakhir berhasil. Jangan tambah field tanpa memperbarui PRD, `firestore.rules`, dan kebijakan privasi.
+    Data yang boleh ke cloud: nama panggilan, hari berturut-turut, angka terbaik, tanggal terakhir berhasil, jam dan sakelar pengingat;
+    plus laporan kesalahan anonim di `reports`. Jangan tambah field tanpa memperbarui PRD, `firestore.rules`, dan kebijakan privasi.
 15. **State management: `provider`** dengan `ChangeNotifier` (keputusan PRD). Bukan Riverpod atau Bloc.
 16. **Package:** `provider`, `shared_preferences`, `flutter_local_notifications`, `timezone`, `flutter_timezone`
-    (zona waktu pengingat), dan untuk akun opsional `firebase_core`, `firebase_auth`, `cloud_firestore`, `google_sign_in`.
+    (zona waktu pengingat), dan untuk akun opsional `firebase_core`, `firebase_auth`, `cloud_firestore`, `google_sign_in`, dan `url_launcher` (hanya buka tautan kebijakan privasi).
     Menambah paket lain butuh keputusan.
 
 ## Aturan dependensi
@@ -103,7 +105,9 @@ widgets/    ──▶ theme/
   Catatan tes animasi: `tester.pump()` sekali dulu sebelum `pump(Duration)`, karena ticker baru mulai pada frame pertama.
 - Jika README komponen dan kebiasaan Flutter bertentangan, ikuti README. Jika ada yang ambigu, tanyakan, jangan menebak nilai.
 - Hadist: jangan menambah atau mengubah isi `assets/hadith.json` tanpa tinjauan ahli hadist (PRD bagian 8 dan 10).
-- Jangan mengubah isi `docs/Bangkit Screens2.html` (desain acuan; `Bangkit Screens.html` adalah versi lama tanpa akun).
+- Jangan mengubah isi `docs/Bangkit Screens3.html` (desain acuan; `Screens.html` dan `Screens2.html` adalah versi lama).
+- Setiap kali `firebase/firestore.rules` berubah, pasang ulang ke proyek (perlu izin pemilik proyek); kode yang menulis field baru gagal bila aturan lama masih terpasang.
+- Toast memakai `showBkToast`/`showBkToastOn` (ScaffoldMessenger); tes yang memunculkan toast harus `pump(3 detik)` di akhir agar tidak ada timer menggantung.
 - Sentuhan Firebase hanya lewat `AuthGateway` dan `CloudStore`; tes memakai `FakeAuth` dan `FakeCloud`, bukan Firebase asli.
 - Tes layar yang tinggi (layar Masuk/Profil/Pengaturan dengan akun) memakai `pumpApp(..., logicalHeight: 1400)` karena font tes lebih lebar.
 - `initialRoute` harus lewat `onGenerateInitialRoutes` (satu layar awal); jangan kembali ke `initialRoute` saja, Flutter akan menumpuk Beranda di bawahnya.

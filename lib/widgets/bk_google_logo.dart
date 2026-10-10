@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Logo "G" Google berwarna, digambar dari path SVG resmi (viewBox 48x48) agar
 /// tidak perlu paket SVG. Jangan diubah warna atau bentuknya (pedoman merek Google).
-class GoogleLogo extends StatelessWidget {
-  const GoogleLogo({super.key, this.size = 20});
+class BkGoogleLogo extends StatelessWidget {
+  const BkGoogleLogo({super.key, this.size = 20});
 
   final double size;
 

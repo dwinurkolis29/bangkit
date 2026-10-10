@@ -13,7 +13,16 @@ abstract final class AppConfig {
   /// Berapa hari ke depan pengingat dijadwalkan sekaligus.
   static const reminderHorizonDays = 7;
 
-  /// TODO(PRD bagian 11): alamat email "Laporkan kesalahan hadist" belum ditetapkan.
-  /// Ganti sebelum rilis.
-  static const reportEmail = 'laporan@contoh.com';
+  /// Panjang maksimum nama panggilan (desain: 20).
+  static const maxNicknameLength = 20;
+
+  /// Panjang maksimum keterangan laporan kesalahan hadist.
+  static const maxReportNoteLength = 500;
+
+  /// Tanggal terakhir ringkasan kebijakan privasi diperbarui (tampil di sheet).
+  static const privacyUpdated = '10 Okt 2026';
+
+  /// TODO(PRD bagian 11): URL kebijakan privasi lengkap belum ada. Ini placeholder;
+  /// ganti dengan URL asli sebelum rilis.
+  static const privacyPolicyUrl = 'https://example.com/kebijakan-privasi';
 }

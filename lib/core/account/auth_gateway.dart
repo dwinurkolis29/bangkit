@@ -32,8 +32,12 @@ class AuthCancelled implements Exception {
 
 /// Masuk atau operasi akun gagal (internet mati, konfigurasi, dll.).
 class AuthFailed implements Exception {
-  const AuthFailed(this.reason);
+  const AuthFailed(this.reason, {this.network = false});
   final String reason;
+
+  /// Penyebabnya jaringan (offline/waktu habis). Layar memakai pesan "Tidak ada
+  /// koneksi internet"; selain itu "Terjadi kesalahan di pihak kami".
+  final bool network;
 
   @override
   String toString() => 'AuthFailed: $reason';
