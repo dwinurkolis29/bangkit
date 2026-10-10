@@ -43,6 +43,11 @@ Layar penyemangat berupa kertas sobek miring -2 derajat.
 
 **Status.** Terisi = sudah. Putus-putus = belum. Ink = selesai di cincin tahan. Aksen = sedang berjalan/aktif.
 
+## Ikon aplikasi
+
+Lambang dari `assets/bangkit.svg`: cincin tahan putus-putus (aksen), tombol hitam dengan bayangan keras, fajar terbit dan buku terbuka di dalamnya, di atas krem polos.
+Tanpa teks dan tanpa bingkai. Detail dan cara membuat ulang: `design/brand/README.md`.
+
 ## Ikon
 
 Ikon bawaan Flutter gaya sharp (`Icons.*_sharp`), ukuran 20-28, warna `ink`. Api (`local_fire_department`) hanya untuk hari berturut-turut:

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Definisi Filter & Style Font -->
+  <defs>
+    <style>
+      .mono-text {
+        font-family: 'Courier Prime', 'Courier New', monospace;
+        font-weight: 700;
+        text-anchor: middle;
+        text-transform: uppercase;
+      }
+    </style>
+  </defs>
+
+  <!-- Latar Belakang Kartu Buku Catatan (#f6f1e8) dengan Bayangan Keras (#d6cec2) -->
+  <rect x="32" y="32" width="448" height="448" fill="#d6cec2" rx="0" />
+  <rect x="24" y="24" width="448" height="448" fill="#f6f1e8" stroke="#171515" stroke-width="5" rx="0" />
+
+  <!-- Garis Tepi Dalam / Margin Jahitan Buku Catatan -->
+  <rect x="42" y="42" width="412" height="412" fill="none" stroke="#dcd4c8" stroke-width="2" />
+
+  <!-- Cincin Tahan Luar (Dashed Hold Ring - #c49a6c) -->
+  <circle cx="248" cy="226" r="136" fill="none" stroke="#c49a6c" stroke-width="10" stroke-dasharray="14 18" stroke-linecap="square" />
+
+  <!-- Bayangan Keras Tombol Tahan (#d6cec2) -->
+  <circle cx="248" cy="234" r="114" fill="#d6cec2" />
+
+  <!-- Tombol Utama Tahan (#171515) -->
+  <circle cx="248" cy="226" r="114" fill="#171515" stroke="#171515" stroke-width="2" />
+
+  <!-- Simbol Fajar & Buku Terbuka di Dalam Tombol -->
+  <!-- 1. Sinar Fajar Terbit (#c49a6c) -->
+  <line x1="248" y1="140" x2="248" y2="154" stroke="#c49a6c" stroke-width="6" stroke-linecap="square" />
+  <line x1="184" y1="166" x2="195" y2="177" stroke="#c49a6c" stroke-width="6" stroke-linecap="square" />
+  <line x1="312" y1="166" x2="301" y2="177" stroke="#c49a6c" stroke-width="6" stroke-linecap="square" />
+  <line x1="158" y1="226" x2="172" y2="226" stroke="#c49a6c" stroke-width="6" stroke-linecap="square" />
+  <line x1="338" y1="226" x2="324" y2="226" stroke="#c49a6c" stroke-width="6" stroke-linecap="square" />
+
+  <!-- 2. Matahari Terbit (Fajar Bangkit - #c49a6c) -->
+  <path d="M 208 224 A 40 40 0 0 1 288 224 Z" fill="#c49a6c" />
+
+  <!-- 3. Lembaran Kitab Hadist Terbuka (#efe9de & #171515) -->
+  <!-- Halaman Kiri -->
+  <path d="M 248 244 C 220 232 186 234 172 242 L 172 268 C 188 260 220 258 248 270 Z" 
+        fill="#efe9de" stroke="#171515" stroke-width="3" stroke-linejoin="round" />
+  <!-- Halaman Kanan -->
+  <path d="M 248 244 C 276 232 310 234 324 242 L 324 268 C 308 260 276 258 248 270 Z" 
+        fill="#efe9de" stroke="#171515" stroke-width="3" stroke-linejoin="round" />
+  <!-- Garis Tengah Punggung Buku -->
+  <line x1="248" y1="244" x2="248" y2="272" stroke="#171515" stroke-width="3" />
+
+  <!-- Label Tipografi Monospace Sesuai Token -->
+  <text x="248" y="416" class="mono-text" font-size="28" fill="#171515" letter-spacing="4">BANGKIT</text>
+  <text x="248" y="438" class="mono-text" font-size="12" fill="#7a736c" letter-spacing="2">HADIST · STREAK</text>
+</svg>

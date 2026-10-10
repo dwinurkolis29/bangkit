@@ -38,7 +38,8 @@ lib/
     auth/presentation/       // Masuk dan Profil akun baru (F-05)
 firebase/              // firestore.rules, firebase.json
 test/                  // mencerminkan lib/ ; helpers/ berisi fake (FakeAuth, FakeCloud, FakeGateway) dan pumpApp
-design/                // tokens.json, GUIDELINES.md, components/, fonts/
+design/                // tokens.json, GUIDELINES.md, components/, fonts/, brand/ (ikon, lihat brand/README.md)
+tool/icons/            // generate_icons.py: membuat semua ikon dari assets/bangkit.svg
 docs/                  // PRD, desain HTML, arsitektur, firebase-setup.md
 assets/hadith.json     // isi hadist (opsi A PRD: file lokal)
 ```
@@ -104,6 +105,7 @@ widgets/    ──▶ theme/
 - Gunakan `test/helpers/pump_app.dart` (`pumpApp`, `holdToOpen`) dan `fakes.dart`; jangan memanggil platform asli di tes.
   Catatan tes animasi: `tester.pump()` sekali dulu sebelum `pump(Duration)`, karena ticker baru mulai pada frame pertama.
 - Jika README komponen dan kebiasaan Flutter bertentangan, ikuti README. Jika ada yang ambigu, tanyakan, jangan menebak nilai.
+- Ikon aplikasi dibuat oleh `tool/icons/generate_icons.py` (jangan edit PNG ikon dengan tangan); notifikasi Android memakai `ic_stat_bangkit`, bukan ikon peluncur.
 - Hadist: jangan menambah atau mengubah isi `assets/hadith.json` tanpa tinjauan ahli hadist (PRD bagian 8 dan 10).
 - Jangan mengubah isi `docs/Bangkit Screens3.html` (desain acuan; `Screens.html` dan `Screens2.html` adalah versi lama).
 - Setiap kali `firebase/firestore.rules` berubah, pasang ulang ke proyek (perlu izin pemilik proyek); kode yang menulis field baru gagal bila aturan lama masih terpasang.

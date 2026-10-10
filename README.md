@@ -41,4 +41,5 @@ firebase/      firestore.rules
 - [ ] URL kebijakan privasi dan URL permintaan hapus data untuk formulir Data safety Google Play.
 - [ ] Teks kebijakan privasi final untuk toko aplikasi (ringkasan sementara ada di `info_sheets.dart`).
 - [ ] Berkas font Courier Prime di `design/fonts/` (lihat `design/fonts/README.md`).
-- [ ] Ikon aplikasi, tangkapan layar, deskripsi toko, penandatanganan rilis Android.
+- [x] Ikon aplikasi (Android adaptif + bertema + notifikasi, iOS): lihat `design/brand/README.md`.
+- [ ] Tangkapan layar, deskripsi toko, penandatanganan rilis Android.
