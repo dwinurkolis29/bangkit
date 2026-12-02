@@ -1,8 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Proyek: Bangkit (Flutter)
 
 Aplikasi pengingat hadist anti-mager: tahan satu tombol, baca 3 hadist, jaga hari berturut-turut.
 Sumber kebenaran produk: `docs/PRD Aplikasi Pengingat Hadist Anti-Mager (Flutter).md`.
 Sumber kebenaran tampilan: `design/tokens.json` dan `docs/Bangkit Screens.html`.
+
+## Perintah
+
+Semua lewat `Makefile` (memakai `fvm flutter` bila FVM ada; paksa `make FLUTTER=flutter …` bila tidak). `make help` menampilkan semuanya.
+
+```bash
+make setup                                  # flutter pub get
+make check                                  # analyze + test; jalankan setelah tiap batch
+make test-one file=test/core/progress       # satu berkas/folder tes
+make test-one file=test/core/progress only="nama tes"   # satu tes (--plain-name)
+make format                                 # dart format lib/ test/
+make run device=<id>                        # jalankan; install/logs/shot/clear-data untuk HP lewat adb
+make icons                                  # buat ulang ikon dari assets/bangkit.svg (butuh Pillow)
+make firebase-rules                         # pasang firebase/firestore.rules (perlu firebase login)
+```
+
+Platform: Android lebih dulu, iOS menyusul. Rilis Android: `make jks` membuat keystore + `android/key.properties`
+(sudah di-ignore) + `android/app/keystore.gradle.kts`; berkas terakhir baru aktif bila di-`apply(from = ...)` di `build.gradle.kts`.
+`android/app/google-services.json` tidak masuk git; tanpanya aplikasi tetap jalan tanpa akun.
+
+## Alur data (gambaran besar)
+
+- `main.dart` merakit semuanya secara manual (tanpa DI container): `AppPrefs` → `HadithRepository` → `ProgressController`,
+  lalu `AccountController` (membungkus `AuthGateway` + `CloudStore`; bila `Firebase.initializeApp` gagal dipakai `_NoCloudStore`)
+  dan `ReminderController` (membungkus `NotificationGateway`, mengamati `ProgressController` dan `AccountController`).
+  Hasilnya diteruskan ke `BangkitApp` sebagai `ChangeNotifierProvider.value`; `ReportGateway` ikut sebagai `Provider`.
+- Layar hanya membaca/menulis lewat controller itu. Aturan murni (`StreakService`, `ReminderPlanner`, gabung `CloudProfile`) dipisah dari controller supaya tes unit tidak butuh platform.
+- Siklus hidup di `app.dart`: tiap aplikasi dibuka atau kembali dari latar → `progress.onResume()`, `reminder.start()` (jadwal ulang), `account.sync()`.
+  Rute awal dipilih dari `account.needsProfile` / `needsAuth`.
+- Tes memakai pasangan fake dari `test/helpers/fakes.dart` (`FakeAuth`, `FakeCloud`, `FakeGateway`, `FakeReports`) lewat `pumpApp`, yang merakit ulang graf yang sama dengan `main.dart`.
 
 ## Baca sebelum mengubah
 

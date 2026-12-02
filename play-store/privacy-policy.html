@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi – Bangkit</title>
+<style>
+  :root { --bg:#f6f1e8; --ink:#171515; --soft:#4a4542; --line:#d6cec2; --paper:#efe9de; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 "Courier New",Courier,monospace; }
+  main { max-width:720px; margin:0 auto; padding:24px 18px 64px; }
+  h1 { font-size:1.9rem; margin:.2em 0; text-transform:uppercase; }
+  h2 { font-size:1.1rem; margin:2em 0 .4em; text-transform:uppercase; border-top:2px solid var(--ink); padding-top:.6em; }
+  .meta { color:var(--soft); font-size:.9rem; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; background:var(--paper); }
+  th, td { text-align:left; vertical-align:top; padding:8px 10px; border:1px solid var(--line); }
+  a { color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+<h1>Bangkit</h1>
+<p class="meta">Kebijakan Privasi<br>Berlaku sejak 24 Oktober 2026</p>
+
+<p>Bangkit ("Aplikasi", nama paket <code>id.nurkolis.bangkit</code>) adalah aplikasi pengingat hadist: tahan satu tombol, baca 3 hadist, jaga hari berturut-turut. Aplikasi ini disediakan oleh <strong>[NAMA PENGEMBANG]</strong> ("kami"). Kontak: <a href="mailto:[EMAIL-KONTAK]">[EMAIL-KONTAK]</a>.</p>
+
+<h2>1. Ringkasnya</h2>
+<ul>
+  <li>Aplikasi bisa dipakai penuh <strong>tanpa akun dan tanpa internet</strong>. Dalam keadaan itu semua data hanya ada di ponselmu dan tidak dikirim ke mana pun.</li>
+  <li>Masuk dengan Google bersifat pilihan, hanya untuk menyimpan hari berturut-turut agar aman saat ganti ponsel.</li>
+  <li>Tidak ada iklan, analitik, atau pelacak. Kami tidak mengakses lokasi, kontak, foto, atau isi ponselmu.</li>
+</ul>
+
+<h2>2. Data yang diproses</h2>
+<table>
+<tr><th>Data</th><th>Kapan</th><th>Tujuan</th><th>Tempat</th></tr>
+<tr><td>Hari berturut-turut, angka terbaik, tanggal terakhir berhasil, hadist hari ini, jam dan sakelar pengingat</td><td>Selalu</td><td>Fungsi utama aplikasi</td><td>Penyimpanan privat aplikasi di ponsel</td></tr>
+<tr><td>Nama dan email akun Google, ID pengguna Firebase</td><td>Hanya bila kamu masuk dengan Google</td><td>Mengenali akun dan masuk</td><td>Firebase Authentication (Google)</td></tr>
+<tr><td>Nama panggilan, hari berturut-turut, angka terbaik, tanggal terakhir berhasil, jam dan sakelar pengingat</td><td>Hanya bila kamu masuk</td><td>Menyimpan salinan agar pulih saat ganti ponsel</td><td>Cloud Firestore (Google)</td></tr>
+<tr><td>Laporan kesalahan hadist: nomor hadist, sumber, jenis kesalahan, keterangan (maks 500 karakter), versi aplikasi, waktu</td><td>Hanya bila kamu mengirim laporan</td><td>Memperbaiki isi hadist</td><td>Cloud Firestore. Anonim: tanpa nama, email, atau ID akunmu</td></tr>
+</table>
+<p>Pengingat harian memakai notifikasi lokal yang dijadwalkan di ponselmu; tidak ada notifikasi dorong dari server.</p>
+
+<h2>3. Pihak ketiga</h2>
+<p>Penyimpanan akun dan salinan data memakai Google Firebase (Authentication dan Cloud Firestore) yang memproses data atas nama kami. Kami tidak menjual data dan tidak membagikannya untuk iklan. Kebijakan Google: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</p>
+
+<h2>4. Keamanan</h2>
+<p>Data dikirim lewat koneksi terenkripsi (HTTPS). Aturan basis data membatasi setiap pengguna hanya pada dokumennya sendiri; laporan kesalahan hanya bisa dibuat, tidak bisa dibaca dari aplikasi.</p>
+
+<h2 id="hapus-data">5. Menghapus data</h2>
+<ul>
+  <li><strong>Di aplikasi:</strong> Pengaturan → Akun → <em>Hapus akun</em>. Ini menghapus akun dan seluruh salinan datamu di server. Data di ponsel dihapus dengan menghapus data atau mencopot aplikasi.</li>
+  <li><strong>Tanpa membuka aplikasi:</strong> kirim email ke <a href="mailto:[EMAIL-KONTAK]">[EMAIL-KONTAK]</a> dari alamat email akun Google yang dipakai, dengan judul "Hapus data Bangkit". Kami menghapusnya dalam 30 hari.</li>
+  <li>Laporan kesalahan bersifat anonim sehingga tidak bisa dikaitkan kembali denganmu untuk dihapus.</li>
+</ul>
+
+<h2>6. Anak-anak</h2>
+<p>Aplikasi tidak ditujukan khusus untuk anak di bawah 13 tahun dan kami tidak sengaja mengumpulkan data mereka.</p>
+
+<h2>7. Perubahan</h2>
+<p>Bila kebijakan ini berubah, tanggal "Berlaku sejak" di atas diperbarui, dan perubahan penting diumumkan di pembaruan aplikasi.</p>
+
+<h2>8. Kontak</h2>
+<p><a href="mailto:[EMAIL-KONTAK]">[EMAIL-KONTAK]</a></p>
+</main>
+</body>
+</html>

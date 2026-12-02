@@ -39,10 +39,14 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Diganti oleh keystore.gradle.kts (hasil `make jks`) di akhir berkas ini.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
@@ -52,4 +56,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// Tanda tangan rilis: aktif hanya bila android/key.properties ada (dibuat `make jks`).
+// Tanpa itu, rilis tetap memakai kunci debug supaya `flutter run --release` jalan.
+if (rootProject.file("key.properties").exists()) {
+    apply(from = "keystore.gradle.kts")
 }

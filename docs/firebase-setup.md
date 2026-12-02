@@ -13,7 +13,7 @@ Yang dipakai: **Firebase Authentication** (Google) dan **Cloud Firestore**. Tida
 
    ```bash
    # kunci debug (untuk make run)
-   keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android -keypass android
+   make sha
    ```
 
    Untuk rilis, tambahkan juga sidik jari kunci rilis, dan sidik jari **App signing key** dari Play Console
@@ -33,10 +33,8 @@ Setelah itu unduh ulang `google-services.json`: harus memuat `oauth_client` bert
 2. Pasang aturan dari `firebase/firestore.rules`:
 
    ```bash
-   cd firebase
-   firebase login
-   firebase use --add          # pilih proyek
-   firebase deploy --only firestore:rules
+   make firebase-login          # sekali
+   make firebase-rules          # = firebase deploy --only firestore:rules untuk proyek FIREBASE_PROJECT
    ```
 
    Atau salin isi `firestore.rules` ke **Firestore → Rules** di console lalu **Publish**.

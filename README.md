@@ -14,9 +14,22 @@ Aplikasi pengingat hadist anti-mager: **tahan** satu tombol 2 detik, **baca** 3 
 ```bash
 make setup        # flutter pub get
 make run          # jalankan (device=<id> untuk memilih perangkat)
-make check        # analyze + test
+make check        # analyze + test (jalankan sebelum commit)
 make help         # semua perintah
 ```
+
+Target yang sering dipakai selain itu:
+
+| Perintah | Fungsi |
+| --- | --- |
+| `make install` | Build debug lalu pasang ke HP lewat adb (data aplikasi tetap) |
+| `make clear-data` / `make uninstall` | Kosongkan data / hapus aplikasi di HP (uji pembukaan pertama) |
+| `make logs` / `make shot` | Log Flutter dan tangkapan layar dari HP |
+| `make sha` | SHA-1/SHA-256 kunci debug untuk didaftarkan di Firebase |
+| `make firebase-rules` | Pasang `firebase/firestore.rules` ke proyek Firebase (perlu `firebase login`) |
+| `make icons` | Buat ulang semua ikon dari `assets/bangkit.svg` (butuh Pillow) |
+| `make test-one file=test/core/progress only="nama tes"` | Satu berkas/folder tes |
+| `make jks` | Buat keystore rilis Android (baca catatan di Makefile) |
 
 `make` memakai `fvm flutter` (lihat `FLUTTER` di `Makefile`); ganti dengan `make FLUTTER=flutter …` bila tidak memakai FVM.
 
